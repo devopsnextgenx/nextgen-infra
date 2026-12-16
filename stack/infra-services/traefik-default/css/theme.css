@@ -1,23 +1,26 @@
 /* ==========================================================================
    Traefik gateway default site - theme
-   Dark "ascent" blue with VS Code style monospace typography.
+   Neon royal blue / red / green on a flat dark background (no vertical
+   gradient, no background transitions). VS Code style monospace typography.
    Loaded after bootstrap.min.css; overrides Bootstrap variables.
    ========================================================================== */
 
 :root {
-  /* --- palette ---------------------------------------------------------- */
-  --gw-bg: #0a1424;          /* page background, bottom of the ascent */
-  --gw-bg-top: #132441;      /* page background, top glow */
-  --gw-surface: #101f36;     /* cards */
-  --gw-surface-2: #172a4a;   /* card headers, inputs, badges */
-  --gw-line: #22406a;        /* borders */
-  --gw-ink: #dbe7f5;         /* main text */
-  --gw-muted: #8aa2c0;       /* secondary text */
-  --gw-accent: #3b82f6;      /* blue accent */
-  --gw-accent-soft: #60a5fa; /* links, hover */
-  --gw-code-bg: #0b1220;     /* code blocks */
-  --gw-warn-bg: #2b2410;     /* note box */
-  --gw-warn-ink: #f2dca0;
+  /* --- neon palette ------------------------------------------------------ */
+  --gw-neon-blue: #3d5aff;   /* neon royal blue: links, tabs, structure */
+  --gw-neon-red: #ff2965;    /* danger, errors, note box */
+  --gw-neon-green: #39ff14;  /* success, live state, checks */
+
+  --gw-bg: #04070d;          /* page background - flat, no gradient */
+  --gw-surface: #0a1020;     /* cards */
+  --gw-surface-2: #121c3a;   /* card headers, inputs, badges */
+  --gw-line: #1e2c5e;        /* borders */
+  --gw-ink: #dfe8ff;         /* main text */
+  --gw-muted: #8494c2;       /* secondary text */
+  --gw-accent: var(--gw-neon-blue);
+  --gw-accent-soft: #93a6ff; /* links, hover */
+  --gw-code-bg: #030510;     /* code blocks */
+  --gw-ink-on-neon: #060b26; /* text placed on a neon swatch */
 
   /* --- VS Code style font stack ----------------------------------------- */
   --gw-font: "Cascadia Code", "JetBrains Mono", "Fira Code", "SF Mono",
@@ -35,9 +38,9 @@
   --bs-border-color: var(--gw-line);
   --bs-secondary-color: var(--gw-muted);
   --bs-tertiary-bg: var(--gw-surface-2);
-  --bs-link-color: var(--gw-accent-soft);
-  --bs-link-hover-color: #93c5fd;
-  --bs-emphasis-color: #f5f9ff;
+  --bs-link-color: var(--gw-accent);
+  --bs-link-hover-color: #b4c2ff;
+  --bs-emphasis-color: #f5f8ff;
   --bs-heading-color: var(--gw-ink);
   --bs-card-bg: var(--gw-surface);
   --bs-card-border-color: var(--gw-line);
@@ -47,17 +50,34 @@
 
 body {
   min-height: 100vh;
-  /* "ascent": a blue glow rises from the top of the page */
-  background:
-    radial-gradient(70rem 26rem at 50% -8rem, rgba(59, 130, 246, 0.18), transparent 70%),
-    linear-gradient(180deg, var(--gw-bg-top), var(--gw-bg) 30rem);
-  background-attachment: fixed;
+  /* flat background: solid colour only, no vertical transition */
+  background: var(--gw-bg);
+}
+
+/* --- semantic badges (status pills) --------------------------------------
+   Bootstrap ships these with !important, so mirror that here.
+   success -> neon green, danger -> neon red, everything else -> neon blue. */
+.text-bg-primary,
+.text-bg-info,
+.text-bg-warning {
+  background-color: var(--gw-neon-blue) !important;
+  color: var(--gw-ink-on-neon) !important;
+}
+
+.text-bg-success {
+  background-color: var(--gw-neon-green) !important;
+  color: #041a04 !important;
+}
+
+.text-bg-danger {
+  background-color: var(--gw-neon-red) !important;
+  color: #20030d !important;
 }
 
 /* --- header ---------------------------------------------------------------- */
 .gw-header {
   border-bottom: 1px solid var(--gw-line);
-  background: rgba(10, 20, 36, 0.65);
+  background: rgba(4, 7, 13, 0.7);
   backdrop-filter: blur(6px);
 }
 
@@ -75,8 +95,8 @@ body {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: var(--gw-accent);
-  box-shadow: 0 0 10px var(--gw-accent);
+  background: var(--gw-neon-green);
+  box-shadow: 0 0 10px var(--gw-neon-green);
   margin-right: 0.55rem;
   vertical-align: baseline;
 }
@@ -103,12 +123,13 @@ body {
 }
 
 .nav-tabs .nav-link.active {
-  color: var(--gw-accent-soft);
+  color: var(--gw-neon-blue);
   background: var(--gw-surface);
   border-color: var(--gw-line);
   border-bottom-color: transparent;
-  /* accent line marking the active tab */
-  box-shadow: inset 0 2px 0 var(--gw-accent);
+  /* neon line marking the active tab */
+  box-shadow: inset 0 2px 0 var(--gw-neon-blue), 0 6px 18px -12px var(--gw-neon-blue);
+  text-shadow: 0 0 8px rgba(61, 90, 255, 0.55);
 }
 
 /* --- cards ------------------------------------------------------------------ */
@@ -119,7 +140,8 @@ body {
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--gw-accent-soft);
+  color: var(--gw-neon-blue);
+  text-shadow: 0 0 10px rgba(61, 90, 255, 0.45);
 }
 
 .stat-card .stat-label {
@@ -134,7 +156,7 @@ body {
   --bs-table-bg: transparent;
   --bs-table-color: var(--gw-ink);
   --bs-table-border-color: var(--gw-line);
-  --bs-table-hover-bg: rgba(59, 130, 246, 0.08);
+  --bs-table-hover-bg: rgba(61, 90, 255, 0.1);
   --bs-table-hover-color: var(--gw-ink);
 }
 
@@ -148,7 +170,7 @@ body {
 
 .badge.port {
   background: var(--gw-surface-2);
-  color: var(--gw-accent-soft);
+  color: var(--gw-neon-blue);
   border: 1px solid var(--gw-line);
   font-weight: 600;
 }
@@ -161,14 +183,14 @@ pre.code {
   border: 1px solid var(--gw-line);
   border-radius: 0.5rem;
   padding: 1rem 1.1rem;
-  color: #d3e2f7;
+  color: #d4defe;
   font-size: 0.84rem;
   line-height: 1.65;
   overflow-x: auto;
   margin: 0;
 }
 
-pre.code .c { color: #5f7ea8; }
+pre.code .c { color: #6474c9; }
 
 button.copy {
   position: absolute;
@@ -177,13 +199,13 @@ button.copy {
   font-size: 0.78rem;
   padding: 0.25rem 0.65rem;
   background: transparent;
-  color: #d3e2f7;
-  border: 1px solid #44608a;
+  color: #d4defe;
+  border: 1px solid #2b3c8f;
   border-radius: 5px;
   cursor: pointer;
 }
 
-button.copy:hover { border-color: var(--gw-accent-soft); color: #fff; }
+button.copy:hover { border-color: var(--gw-neon-blue); color: #fff; }
 
 /* --- forms ---------------------------------------------------------------------- */
 .form-control,
@@ -196,15 +218,18 @@ button.copy:hover { border-color: var(--gw-accent-soft); color: #fff; }
 .form-control:focus,
 .form-select:focus {
   background: var(--gw-bg);
-  border-color: var(--gw-accent);
+  border-color: var(--gw-neon-blue);
   color: var(--gw-ink);
-  box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+  box-shadow: 0 0 0 0.2rem rgba(61, 90, 255, 0.3);
 }
 
-.form-control::placeholder { color: #5b7396; }
+.form-control::placeholder { color: #55639a; }
 
-.form-check-input { border-color: #3a5a88; }
-.form-check-input:checked { background-color: var(--gw-accent); border-color: var(--gw-accent); }
+.form-check-input { border-color: #35479c; }
+.form-check-input:checked {
+  background-color: var(--gw-neon-green);
+  border-color: var(--gw-neon-green);
+}
 
 /* label generator mapping rows */
 .gen-maps-head,
@@ -224,22 +249,36 @@ button.copy:hover { border-color: var(--gw-accent-soft); color: #fff; }
 .gen-maps { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
 
 .msg { min-height: 1.4em; font-size: 0.88rem; color: var(--gw-muted); }
-.msg.err { color: #ff8f85; }
+.msg.err { color: var(--gw-neon-red); }
 
 /* --- misc ------------------------------------------------------------------------- */
 .btn-primary {
-  --bs-btn-bg: #2563eb;
-  --bs-btn-border-color: #2563eb;
-  --bs-btn-hover-bg: #3b82f6;
-  --bs-btn-hover-border-color: #3b82f6;
-  --bs-btn-active-bg: #1d4ed8;
-  --bs-btn-active-border-color: #1d4ed8;
+  --bs-btn-color: var(--gw-ink-on-neon);
+  --bs-btn-bg: var(--gw-neon-blue);
+  --bs-btn-border-color: var(--gw-neon-blue);
+  --bs-btn-hover-color: var(--gw-ink-on-neon);
+  --bs-btn-hover-bg: #6e86ff;
+  --bs-btn-hover-border-color: #6e86ff;
+  --bs-btn-active-color: var(--gw-ink-on-neon);
+  --bs-btn-active-bg: #2440d8;
+  --bs-btn-active-border-color: #2440d8;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--gw-neon-blue);
+  --bs-btn-border-color: var(--gw-neon-blue);
+  --bs-btn-hover-color: var(--gw-ink-on-neon);
+  --bs-btn-hover-bg: var(--gw-neon-blue);
+  --bs-btn-hover-border-color: var(--gw-neon-blue);
+  --bs-btn-active-color: var(--gw-ink-on-neon);
+  --bs-btn-active-bg: var(--gw-neon-blue);
+  --bs-btn-active-border-color: var(--gw-neon-blue);
 }
 
 .note {
-  background: var(--gw-warn-bg);
-  color: var(--gw-warn-ink);
-  border: 1px solid #4d3f14;
+  background: rgba(255, 41, 101, 0.08);
+  color: #ffc2d4;
+  border: 1px solid rgba(255, 41, 101, 0.45);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
 }
@@ -263,7 +302,7 @@ ul.tight li { margin: 0.35rem 0; }
   font-size: 0.85rem;
 }
 
-:focus-visible { outline: 2px solid var(--gw-accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--gw-neon-blue); outline-offset: 2px; }
 
 code:not(pre code) {
   background: var(--gw-surface-2);

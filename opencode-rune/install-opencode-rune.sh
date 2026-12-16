@@ -7,7 +7,7 @@
 #   * /usr/local/bin/rune                                   (shell launcher)
 #   * /usr/local/share/applications/rune.desktop            (menu entry)
 #   * /usr/share/icons/...                                  (app icon)
-#   * ~/.config/opencode/{agents,prompts,references,skills,opencode.json}
+#   * ~/.config/opencode/{agents,prompts,references,skills,opencode.json,AGENTS.md}
 #     (deployed from ./artifacts next to this script)
 #
 # Usage:
@@ -134,7 +134,7 @@ Options:
   -h, --help        show this help and exit
   -v, --version     show version information and exit
   --artifact        install only the artifacts (agents, prompts, references,
-                    skills, opencode.json) into ~/.config/opencode
+                    skills, opencode.json, AGENTS.md) into ~/.config/opencode
   --no-download     skip the AppImage download; reuse the /opt/opencode copy
   --force           overwrite existing files/settings without asking
   --dry-run         show what would be done without making changes
@@ -560,7 +560,7 @@ summary() {
     echo "   launcher:  ${LAUNCHER_PATH}  (run: rune)"
     echo "   desktop:   ${DESKTOP_FILE}"
     echo "   icons:     ${ICON_ROOT}"
-    echo "   artifacts: ${CONFIG_DIR} (agents, prompts, references, skills, opencode.json)"
+    echo "   artifacts: ${CONFIG_DIR} (agents, prompts, references, skills, opencode.json, AGENTS.md)"
 }
 
 # --- main -----------------------------------------------------------------------------------
