@@ -1,0 +1,2 @@
+#!/bin/bash
+strata launch --preset qwen4 --show-key 

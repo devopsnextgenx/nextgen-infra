@@ -1,0 +1,36 @@
+#!/bin/bash
+
+MODEL_ARG="${1:-qwen4}"
+CUSTOM_CONTEXT="$2"
+
+case "$MODEL_ARG" in
+  qwen4|qwen4-a3b)
+    PRESET="qwen4-a3b"
+    CONTEXT="${CUSTOM_CONTEXT:-64k}"
+    ;;
+  qwen3.6|qwen36)
+    PRESET="qwen3.6"
+    CONTEXT="${CUSTOM_CONTEXT:-64k}"
+    ;;
+  *)
+    PRESET="launch-qwen4-a3b"
+    CONTEXT="${CUSTOM_CONTEXT:-64k}"
+    ;;
+esac
+
+export STRATA_API_KEY="sk-strata-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+echo "Launching preset: $PRESET (context: $CONTEXT, arg: $MODEL_ARG)"
+strata launch \
+  --access lan \
+  --api-key-env STRATA_API_KEY \
+  --preset "$PRESET" \
+  --context "$CONTEXT" \
+  --kv int8 \
+  --vision off \
+  --mtp on \
+  --restart \
+  --port 9876 \
+  --restart \
+  --parallel 1 \
+  --set idle-unload=1800

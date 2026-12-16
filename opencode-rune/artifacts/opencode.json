@@ -1,0 +1,221 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "llama-local/qwen4-35b-a3b-gsq-rco",
+  "small_model": "llama-local/qwen3.6-35b-a3b-ud-q3_k_m",
+  "mcp": {
+    "filesystem": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/home/admn/git",
+        "/home/shared"
+      ],
+      "enabled": true
+    },
+    "chrome-devtools": {
+      "type": "local",
+      "command": ["npx", "-y", "chrome-devtools-mcp@latest"],
+      "enabled": true
+    },
+    "browse": {
+      "type": "local",
+      "command": [
+        "/home/kira/.local/bin/browse",
+        "mcp"
+      ],
+      "environment": {
+        "OPENCODE_BROWSER_RUNTIME": "auto-update"
+      },
+      "enabled": true
+    },
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "-y", "@playwright/mcp@latest"],
+      "enabled": true
+    },
+    "mysql": {
+      "type": "local",
+      "command": ["npx", "-y", "@imrieul/mysql-mcp-server"],
+      "environment": {
+        "MYSQL_HOST": "192.168.12.222",
+        "MYSQL_PORT": "3306",
+        "MYSQL_USER": "root",
+        "MYSQL_PASSWORD": "rootpassword",
+        "MYSQL_DATABASE": "vnovel_db"
+      }
+    }
+  },
+  "agent": {
+    "refactorer": {
+      "description": "Refactors code for better structure and readability",
+      "mode": "subagent",
+      "model": "llama-local/qwen3.6-35b-a3b-ud-q3_k_m",
+      "prompt": "{file:./prompts/refactorer.txt}",
+      "permission": { "edit": "deny" }
+    },
+    "reviewer": {
+      "description": "Reviews code for best practices and potential issues",
+      "mode": "subagent",
+      "model": "llama-local/qwen3.6-35b-a3b-ud-q3_k_m",
+      "prompt": "{file:./prompts/reviewer.txt}",
+      "permission": { "edit": "deny" }
+    },
+    "novelist": {
+      "description": "Orchestrates writing a multi-chapter novel from novel.spec.yml using the novel-writer skill",
+      "mode": "primary",
+      "model": "llama-local/unseen_gemma_4_26b_nsfw_q4_k_m",
+      "temperature": 0.7,
+      "prompt": "{file:./prompts/novelist.txt}",
+      "tools": { "task": true },
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "skill": { "novel-writer": "allow" },
+        "task": {
+          "*": "deny",
+          "plot-agent": "allow",
+          "chapter-writer": "allow"
+        }
+      }
+    },
+    "plot-agent": {
+      "description": "Generates the chapter-by-chapter plot outline for a novel from novel.spec.yml",
+      "mode": "subagent",
+      "model": "llama-local/unseen_gemma_4_26b_nsfw_q4_k_m",
+      "temperature": 0.8,
+      "prompt": "{file:./prompts/plot-agent.txt}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "skill": { "novel-writer": "allow" }
+      }
+    },
+    "chapter-writer": {
+      "description": "Writes one chapter of the novel from the outline and story bible, in parts, hitting the target word count",
+      "mode": "subagent",
+      "model": "llama-local/unseen_gemma_4_26b_nsfw_q4_k_m",
+      "temperature": 0.9,
+      "prompt": "{file:./prompts/chapter-writer.txt}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "skill": { "novel-writer": "allow" }
+      }
+    }
+  },
+  "permission": {
+    "skill": {
+      "*": "allow",
+      "internal-*": "deny",
+      "experimental-*": "ask"
+    }
+  },
+  "session": {
+    "thinking": "show"
+  },
+  "plugins": ["/home/kira/.config/opencode/plugins/file-tree"],
+  "provider": {
+    "victus": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Victus",
+      "options": {
+        "baseURL": "http://192.168.12.222:9876/v1",
+        "apiKey": "{env:STRATA_API_KEY}"
+      },
+      "models": {
+        "qwen4-35b-a3b-compact": {
+          "name": "qwen4-35b-a3b-compact",
+          "limit": { "context": 262144, "output": 16384 }
+        }
+      }
+    },
+    "tandem": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "tandem",
+      "options": {
+        "baseURL": "http://192.168.12.211:9874/v1",
+        "apiKey": "{env:HALOGEN_API_KEY}"
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "qwen4-35b-a3b",
+          "limit": { "context": 131072, "output": 16384 }
+        }
+      }
+    },
+    "strata": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Strata",
+      "options": {
+        "baseURL": "http://192.168.12.211:9876/v1",
+        "apiKey": "{env:STRATA_API_KEY}"
+      },
+      "models": {
+        "qwen-strata": {
+          "name": "qwen-strata",
+          "limit": { "context": 262144, "output": 16384 }
+        }
+      }
+    },
+    "llama-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp ROCm - Local",
+      "options": {
+        "baseURL": "http://192.168.12.211:9874/v1"
+      },
+      "models": {
+        "qwen4-35b-a3b-gsq-rco": {
+          "name": "qwen4-35b-a3b-gsq-rco",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "qwen3.6-35b-a3b-ud-q3_k_m": {
+          "name": "qwen3.6-35b-a3b-ud-q3_k_m",
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          }
+        },
+        "uncensored-hauhaucs-qwen3.6-35b-a3b-q4_k_m": {
+          "name": "uncensored-hauhaucs-qwen3.6-35b-a3b-q4_k_m",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "huihui-qwen4-35b-a3b-abliterated-iq4_xs": {
+          "name": "huihui-qwen4-35b-a3b-abliterated-iq4_xs",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "qwen4-35b-a3b-ud-q3_k_xl": {
+          "name": "qwen4-35b-a3b-ud-q3_k_xl",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "qwen4-35b-a3b-ud-iq4_xs": {
+          "name": "qwen4-35b-a3b-ud-iq4_xs",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "unseen-gemma-4-26b-nsfw-q4_k_m": {
+          "name": "unseen-gemma-4-26b-nsfw-q4_k_m",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        }
+      }
+    }
+  }
+}

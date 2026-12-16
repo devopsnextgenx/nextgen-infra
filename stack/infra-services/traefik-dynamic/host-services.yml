@@ -1,0 +1,38 @@
+http:
+  routers:
+    plex:
+      rule: "Host(`plex-zbox.local`)"
+      entryPoints:
+        - web
+      service: plex-svc
+
+    plex-secure:
+      rule: "Host(`plex-zbox.local`)"
+      entryPoints:
+        - websecure
+      tls: {}
+      service: plex-svc
+
+    jellyfin:
+      rule: "Host(`jellyfin-zbox.local`)"
+      entryPoints:
+        - web
+      service: jellyfin-svc
+
+    jellyfin-secure:
+      rule: "Host(`jellyfin-zbox.local`)"
+      entryPoints:
+        - websecure
+      tls: {}
+      service: jellyfin-svc
+
+  services:
+    plex-svc:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:32400"
+
+    jellyfin-svc:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:8096"

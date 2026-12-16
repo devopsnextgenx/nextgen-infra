@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OpenCode (Rune)
+Comment=OpenCode desktop UI
+Exec=/usr/local/bin/rune %u
+Icon=opencode-dev
+Terminal=false
+Categories=Development;
+StartupWMClass=ai.opencode.desktop.dev
+MimeType=x-scheme-handler/opencode;

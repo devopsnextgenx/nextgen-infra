@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traefik gateway · services</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%233b82f6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="bootstrap.min.css">
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+
+<body>
+  <!-- ============================== header ============================== -->
+  <header class="gw-header py-3 mb-4">
+    <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <a class="gw-brand h5 mb-0" href="index.html"><span class="gw-dot"></span>Traefik gateway</a>
+      <span class="gw-tagline">shared services box · storage-services network · ports 80 / 443</span>
+    </div>
+  </header>
+
+  <main class="container-xl pb-5">
+
+    <!-- ============================== tabs ==============================
+         To add a tab:
+           1. copy one <li> below and give it a unique id + label;
+           2. add a matching <section class="tab-pane"> in the tab-content
+              block with the same id used in data-bs-target.
+         To add a standalone page instead of a tab, use a plain link:
+           <li class="nav-item"><a class="nav-link" href="page.html">Page</a></li>
+         ================================================================== -->
+    <ul class="nav nav-tabs mb-4" id="site-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-home-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-home" type="button" role="tab"
+                aria-controls="tab-home" aria-selected="true">Home</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-expose-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-expose" type="button" role="tab"
+                aria-controls="tab-expose" aria-selected="false">Expose a service</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-db-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-db" type="button" role="tab"
+                aria-controls="tab-db" aria-selected="false">Database</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-help-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-help" type="button" role="tab"
+                aria-controls="tab-help" aria-selected="false">Troubleshooting</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- ========================= Home tab ========================= -->
+      <section class="tab-pane fade show active" id="tab-home" role="tabpanel" aria-labelledby="tab-home-btn">
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h1 class="h3 mb-0">Services on this gateway</h1>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge text-bg-secondary" id="discovery-status">discovering…</span>
+            <button class="btn btn-sm btn-outline-primary" id="refresh-btn" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-sm-4">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <div class="stat-value" id="stat-services">–</div>
+                <div class="stat-label">services</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <div class="stat-value" id="stat-http">–</div>
+                <div class="stat-label">HTTP endpoints</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <div class="stat-value" id="stat-https">–</div>
+                <div class="stat-label">HTTPS endpoints</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Routed services</div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">App name</th>
+                  <th scope="col">Hostname</th>
+                  <th scope="col">Ports</th>
+                  <th scope="col">Access</th>
+                </tr>
+              </thead>
+              <tbody id="svc-rows">
+                <tr><td colspan="4" class="text-body-secondary">Discovering services…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer small text-body-secondary" id="svc-note"></div>
+        </div>
+
+        <noscript>
+          <div class="note mt-3">
+            JavaScript is disabled, so the service table cannot be discovered.
+            The other tabs’ documentation still works, except the label generator.
+          </div>
+        </noscript>
+      </section>
+
+      <!-- ====================== Expose a service tab ====================== -->
+      <section class="tab-pane fade" id="tab-expose" role="tabpanel" aria-labelledby="tab-expose-btn">
+
+        <h1 class="h3 mb-2">Expose a service through Traefik</h1>
+        <p class="text-body-secondary" style="max-width: 46rem;">
+          Add labels to the service in its own <code>docker-compose.yml</code>. Traefik reads them
+          from the Docker socket and creates the routes automatically, with no restart needed.
+        </p>
+
+        <div class="card mb-4">
+          <div class="card-header">Label generator</div>
+          <div class="card-body">
+            <p class="text-body-secondary small">
+              Fill in the form and paste the result under your service. Add one mapping per path
+              and port; leave the path as <code>/</code> for the main route.
+            </p>
+
+            <form class="gen" id="gen" autocomplete="off">
+              <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="g-name">Service name</label>
+                  <input type="text" class="form-control form-control-sm" id="g-name" placeholder="myapp" spellcheck="false">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="g-sub">Subdomain</label>
+                  <input type="text" class="form-control form-control-sm" id="g-sub" placeholder="myapp" spellcheck="false">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="g-dom">Domain</label>
+                  <input type="text" class="form-control form-control-sm" id="g-dom" value="local" spellcheck="false">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="g-net">Docker network</label>
+                  <input type="text" class="form-control form-control-sm" id="g-net" value="storage-services" spellcheck="false">
+                </div>
+              </div>
+
+              <div class="gen-maps-head mt-3"><span>Path prefix</span><span>Container port</span><span></span></div>
+              <div class="gen-maps" id="g-maps"></div>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="g-add">Add mapping</button>
+
+              <div class="d-flex flex-wrap gap-4 mt-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="g-http" checked>
+                  <label class="form-check-label" for="g-http">HTTP (port 80)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="g-https" checked>
+                  <label class="form-check-label" for="g-https">HTTPS (port 443)</label>
+                </div>
+              </div>
+              <div class="msg mt-2" id="g-msg" role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="codeblock mt-3">
+              <pre class="code" id="gen-out"># Fill in the form to generate labels</pre>
+              <button class="copy" data-target="gen-out" type="button">Copy</button>
+            </div>
+            <p class="text-body-secondary small mb-0 mt-2">
+              A path mapping with a longer prefix gets a higher priority, so <code>/api/v1</code> wins
+              over <code>/api</code>, which wins over <code>/</code>. All generated routes stay above
+              this default page.
+            </p>
+          </div>
+        </div>
+
+        <p class="text-body-secondary">Prefer to write them by hand? Here are the same pieces step by step.</p>
+
+        <div class="card mb-4">
+          <div class="card-header">1. Join the shared network</div>
+          <div class="card-body">
+            <div class="codeblock">
+              <pre class="code" id="net"><span class="c"># in the service</span>
+    networks:
+      - storage-services
+
+<span class="c"># at the bottom of the compose file</span>
+networks:
+  storage-services:
+    external: true</pre>
+              <button class="copy" data-target="net" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header">2. Add labels for HTTP and HTTPS</div>
+          <div class="card-body">
+            <p class="text-body-secondary small">
+              Replace <code>myapp</code> with a unique name, <code>myapp.local</code> with your host
+              name, and <code>8080</code> with the port the container listens on. Router and service
+              names must be unique across all compose files.
+            </p>
+            <div class="codeblock">
+              <pre class="code" id="basic">    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=storage-services"
+      <span class="c"># HTTP</span>
+      - "traefik.http.routers.myapp.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp.entrypoints=web"
+      - "traefik.http.routers.myapp.service=myapp"
+      <span class="c"># HTTPS</span>
+      - "traefik.http.routers.myapp-secure.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp-secure.entrypoints=websecure"
+      - "traefik.http.routers.myapp-secure.tls=true"
+      - "traefik.http.routers.myapp-secure.service=myapp"
+      <span class="c"># Container port, shared by both routers</span>
+      - "traefik.http.services.myapp.loadbalancer.server.port=8080"</pre>
+              <button class="copy" data-target="basic" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header">3. Optional: split UI and API on one host</div>
+          <div class="card-body">
+            <p class="text-body-secondary small">
+              When one host serves two containers (for example a UI and an API under <code>/api</code>),
+              give the more specific route a higher priority so it wins.
+            </p>
+            <div class="codeblock">
+              <pre class="code" id="split">      <span class="c"># UI on port 3001 (priority 10)</span>
+      - "traefik.http.routers.myapp-ui.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp-ui.entrypoints=web"
+      - "traefik.http.routers.myapp-ui.priority=10"
+      - "traefik.http.routers.myapp-ui.service=myapp-ui"
+      - "traefik.http.routers.myapp-ui-secure.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp-ui-secure.entrypoints=websecure"
+      - "traefik.http.routers.myapp-ui-secure.tls=true"
+      - "traefik.http.routers.myapp-ui-secure.priority=10"
+      - "traefik.http.routers.myapp-ui-secure.service=myapp-ui"
+      - "traefik.http.services.myapp-ui.loadbalancer.server.port=3001"
+      <span class="c"># API on port 3000 (priority 20)</span>
+      - "traefik.http.routers.myapp-api.rule=Host(`myapp.local`) &amp;&amp; PathPrefix(`/api`)"
+      - "traefik.http.routers.myapp-api.entrypoints=web"
+      - "traefik.http.routers.myapp-api.priority=20"
+      - "traefik.http.routers.myapp-api.service=myapp-api"
+      - "traefik.http.routers.myapp-api-secure.rule=Host(`myapp.local`) &amp;&amp; PathPrefix(`/api`)"
+      - "traefik.http.routers.myapp-api-secure.entrypoints=websecure"
+      - "traefik.http.routers.myapp-api-secure.tls=true"
+      - "traefik.http.routers.myapp-api-secure.priority=20"
+      - "traefik.http.routers.myapp-api-secure.service=myapp-api"
+      - "traefik.http.services.myapp-api.loadbalancer.server.port=3000"</pre>
+              <button class="copy" data-target="split" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== Database tab ====================== -->
+      <section class="tab-pane fade" id="tab-db" role="tabpanel" aria-labelledby="tab-db-btn">
+
+        <h1 class="h3 mb-2">Database services</h1>
+        <p class="text-body-secondary" style="max-width: 46rem;">
+          These databases run as containers on the <code>storage-services</code> network
+          (defined in <code>stack/infra-services/docker-compose.yml</code>). From another container
+          on the same network, connect using the network alias as the host. From the LAN, connect
+          to the published port on this host (<code>victus.local</code> or its IP address).
+        </p>
+
+        <div class="card">
+          <div class="card-header">Available databases</div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Database</th>
+                  <th scope="col">Host (in network)</th>
+                  <th scope="col">Ports</th>
+                  <th scope="col">User</th>
+                  <th scope="col">Password</th>
+                  <th scope="col">Connection string</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-semibold">MongoDB</td>
+                  <td><code>mongodb</code></td>
+                  <td><span class="badge port me-1">:27017</span></td>
+                  <td><code>root</code></td>
+                  <td><code>rootpassword</code></td>
+                  <td><code>mongodb://root:rootpassword@mongodb:27017/?authSource=admin</code></td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">MySQL</td>
+                  <td><code>mysql</code></td>
+                  <td><span class="badge port me-1">:3306</span></td>
+                  <td><code>root</code></td>
+                  <td><code>rootpassword</code></td>
+                  <td><code>mysql://root:rootpassword@mysql:3306</code></td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">Redis</td>
+                  <td><code>redis</code></td>
+                  <td><span class="badge port me-1">:6379</span></td>
+                  <td class="text-body-secondary">none</td>
+                  <td class="text-body-secondary">&mdash;</td>
+                  <td><code>redis://redis:6379</code></td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">Qdrant</td>
+                  <td><code>qdrant</code></td>
+                  <td><span class="badge port me-1">:6333</span><span class="badge port me-1">:6334</span></td>
+                  <td class="text-body-secondary">none</td>
+                  <td class="text-body-secondary">&mdash;</td>
+                  <td><code>http://qdrant:6333</code> (REST) &middot; <code>http://qdrant:6334</code> (gRPC)</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">NATS</td>
+                  <td><code>nats</code></td>
+                  <td><span class="badge port me-1">:4222</span><span class="badge port me-1">:8222</span></td>
+                  <td><code>zboxnats</code></td>
+                  <td><code>zboxpswd</code></td>
+                  <td><code>nats://zboxnats:zboxpswd@nats:4222</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer small text-body-secondary">
+            :6334 is Qdrant's gRPC port and :8222 is NATS' monitoring port; clients normally use
+            :6333 and :4222. MongoDB is also routable through this gateway as
+            <code>mongodb-victus.local</code> (HTTP/HTTPS), but MongoDB clients speak the wire
+            protocol on port 27017, so use the connection string above.
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">Connect from the LAN</div>
+          <div class="card-body">
+            <p class="text-body-secondary small">
+              Every database publishes its port on this machine, so from the LAN use
+              <code>victus.local</code> (or the host IP) instead of the network alias.
+            </p>
+            <div class="codeblock">
+              <pre class="code" id="db-examples"><span class="c"># MongoDB (mongosh)</span>
+mongosh "mongodb://root:rootpassword@victus.local:27017/?authSource=admin"
+
+<span class="c"># MySQL</span>
+mysql -h victus.local -u root -prootpassword
+
+<span class="c"># Redis</span>
+redis-cli -h victus.local
+
+<span class="c"># Qdrant REST API</span>
+curl http://victus.local:6333/collections
+
+<span class="c"># NATS</span>
+nats --server nats://zboxnats:zboxpswd@victus.local:4222</pre>
+              <button class="copy" data-target="db-examples" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== Troubleshooting tab ====================== -->
+      <section class="tab-pane fade" id="tab-help" role="tabpanel" aria-labelledby="tab-help-btn">
+
+        <h1 class="h3 mb-3">If it still doesn't work</h1>
+
+        <div class="card mb-4">
+          <div class="card-body">
+            <ul class="tight mb-0">
+              <li>The host name must resolve to this machine (DNS, router entry, or your <code>hosts</code>
+                file). Names ending in <code>.local</code> need mDNS or a manual entry.</li>
+              <li>The container must be on the <code>storage-services</code> network and
+                <code>traefik.docker.network</code> must name it.</li>
+              <li>The <code>server.port</code> label is the port inside the container, not a published
+                host port.</li>
+              <li>Both routers (<code>web</code> and <code>websecure</code>) need their own unique names,
+                and both must point to the same <code>service</code>.</li>
+              <li>Run <code>docker logs traefik</code> to see configuration errors. Add
+                <code>--log.level=DEBUG</code> to the Traefik command for more detail.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header">About this host</div>
+          <div class="card-body">
+            <p style="max-width: 46rem;">
+              This is the shared services box. Apps run as Docker containers on the
+              <code>storage-services</code> network and are published through this gateway on
+              ports 80 (HTTP) and 443 (HTTPS).
+            </p>
+            <p class="mb-0" style="max-width: 46rem;">
+              HTTP is not redirected, so any service can be reached with either scheme.
+              HTTPS uses Traefik's built-in self-signed certificate unless a certificate is placed
+              in the <code>traefik-certs</code> folder, so browsers will show a warning.
+            </p>
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header">This request</div>
+          <div class="card-body">
+            <dl class="facts">
+              <dt>You asked for</dt>
+              <dd id="f-url">…</dd>
+              <dt>Host name</dt>
+              <dd id="f-host">…</dd>
+              <dt>Protocol</dt>
+              <dd id="f-proto">…</dd>
+              <dt>Served by</dt>
+              <dd>Traefik (catch-all router, lowest priority)</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="note">
+          This page is a static file. Edit the files in the <code>traefik-default</code> folder to
+          change it — <code>index.html</code> (pages/tabs), <code>css/theme.css</code> (look),
+          <code>js/services.js</code> (service list) and <code>js/app.js</code> (behaviour).
+          No restart is needed; just reload.
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="gw-footer py-3 mt-5">
+    <div class="container-xl">Traefik default route · edit <code>traefik-default/</code> to customise</div>
+  </footer>
+
+  <script src="bootstrap.bundle.min.js"></script>
+  <script src="js/services.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

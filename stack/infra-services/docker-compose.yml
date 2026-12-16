@@ -1,0 +1,195 @@
+services:
+  traefik-default:
+    image: nginx:alpine
+    container_name: traefik-default
+    volumes:
+      - "/home/shared/services/storage/traefik-default:/usr/share/nginx/html:ro"
+    networks:
+      - storage-services
+    restart: always
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=storage-services"
+      # Catch-all (HTTP)
+      - "traefik.http.routers.default-web.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.default-web.entrypoints=web"
+      - "traefik.http.routers.default-web.priority=1"
+      - "traefik.http.routers.default-web.service=default-page"
+      # Catch-all (HTTPS)
+      - "traefik.http.routers.default-websecure.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.default-websecure.entrypoints=websecure"
+      - "traefik.http.routers.default-websecure.tls=true"
+      - "traefik.http.routers.default-websecure.priority=1"
+      - "traefik.http.routers.default-websecure.service=default-page"
+      - "traefik.http.services.default-page.loadbalancer.server.port=80"
+
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    group_add:
+      - "1002"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.endpoint=unix:///var/run/docker.sock"
+      - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--providers.file.watch=true"
+      # Plain HTTP - no redirect, users may stay on http
+      - "--entrypoints.web.address=:80"
+      # HTTPS - routers opt in with tls=true. If no cert is supplied in the
+      # dynamic dir (see tls.yml example), Traefik serves its built-in
+      # self-signed default certificate.
+      - "--entrypoints.websecure.address=:443"
+      # - "--log.level=DEBUG"
+      - "--api.debug=true"
+    volumes:
+      - "/run/user/1000/podman/podman.sock:/var/run/docker.sock:ro"
+      - "/home/shared/services/storage/traefik-dynamic:/etc/traefik/dynamic:ro"
+      # Only needed if you provide your own certs (see tls.yml example)
+      - "/home/shared/services/storage/traefik-certs:/certs:ro"
+    ports:
+      - "80:80"
+      - "443:443"
+    labels:
+      - "traefik.enable=false"
+    networks:
+      - storage-services
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - /home/shared/storage/docker-data/redis:/data
+    labels:
+      - "traefik.enable=false"
+    networks:
+      storage-services:
+        aliases:
+          - redis
+    restart: always
+
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - /home/shared/storage/db-init/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - /home/shared/storage/docker-data/mysql:/var/lib/mysql
+      # tmpfs mounts default to root-owned 0755, so mysqld can't write; force sticky 1777
+      - type: tmpfs
+        target: /tmp
+        tmpfs:
+          size: 536870912
+          mode: 1023
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword" ]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    labels:
+      - "traefik.enable=false"
+    networks:
+      storage-services:
+        aliases:
+          - mysql
+    restart: always
+
+  mongodb:
+    image: mongo:8
+    container_name: mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: rootpassword
+    ports:
+      - "27017:27017"
+    volumes:
+      - /home/shared/storage/docker-data/mongodb:/data/db
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=storage-services"
+      # HTTP
+      - "traefik.http.routers.mongodb.rule=Host(`mongodb-<hostname>.local`)"
+      - "traefik.http.routers.mongodb.entrypoints=web"
+      - "traefik.http.routers.mongodb.service=mongodb"
+      # HTTPS
+      - "traefik.http.routers.mongodb-secure.rule=Host(`mongodb-<hostname>.local`)"
+      - "traefik.http.routers.mongodb-secure.entrypoints=websecure"
+      - "traefik.http.routers.mongodb-secure.tls=true"
+      - "traefik.http.routers.mongodb-secure.service=mongodb"
+      # MongoDB clients speak the wire protocol on 27017 directly; this route
+      # is for discovery and HTTP-based tooling on the same hostname.
+      - "traefik.http.services.mongodb.loadbalancer.server.port=27017"
+    networks:
+      storage-services:
+        aliases:
+          - mongodb
+    restart: always
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333" # HTTP API port
+      - "6334:6334" # gRPC port
+    volumes:
+      - /home/shared/storage/docker-data/qdrant:/qdrant/storage
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=storage-services"
+      # HTTP
+      - "traefik.http.routers.qdrant.rule=Host(`qdrant-<hostname>.local`)"
+      - "traefik.http.routers.qdrant.entrypoints=web"
+      - "traefik.http.routers.qdrant.service=qdrant"
+      # HTTPS
+      - "traefik.http.routers.qdrant-secure.rule=Host(`qdrant-<hostname>.local`)"
+      - "traefik.http.routers.qdrant-secure.entrypoints=websecure"
+      - "traefik.http.routers.qdrant-secure.tls=true"
+      - "traefik.http.routers.qdrant-secure.service=qdrant"
+      - "traefik.http.services.qdrant.loadbalancer.server.port=6333"
+    networks:
+      storage-services:
+        aliases:
+          - qdrant
+    restart: always
+
+  nats:
+    image: nats:2-alpine
+    container_name: nats
+    command: [ "-js", "--user", "zboxnats", "--pass", "zboxpswd" ]
+    ports:
+      - "4222:4222"
+      - "6222:6222"
+      - "8222:8222"
+    volumes:
+      - /home/shared/storage/docker-data/nats:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=storage-services"
+      # HTTP (monitoring endpoint on 8222; clients use 4222 directly)
+      - "traefik.http.routers.nats.rule=Host(`nats-<hostname>.local`)"
+      - "traefik.http.routers.nats.entrypoints=web"
+      - "traefik.http.routers.nats.service=nats"
+      # HTTPS
+      - "traefik.http.routers.nats-secure.rule=Host(`nats-<hostname>.local`)"
+      - "traefik.http.routers.nats-secure.entrypoints=websecure"
+      - "traefik.http.routers.nats-secure.tls=true"
+      - "traefik.http.routers.nats-secure.service=nats"
+      - "traefik.http.services.nats.loadbalancer.server.port=8222"
+    networks:
+      storage-services:
+        aliases:
+          - nats
+    restart: always
+
+networks:
+  storage-services:
+    name: storage-services

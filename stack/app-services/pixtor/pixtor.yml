@@ -1,0 +1,69 @@
+app:
+  name: pixtor
+  log_level: info
+
+logging:
+  level: info
+  file: /var/log/pixtor/pixtor.log
+
+grouping:
+  hamming_threshold: 8
+  min_shared_bands: 2
+  dbscan_eps: 0.5
+  dbscan_min_samples: 2
+  aesthetic_threshold: 0.1
+
+performance:
+  max_ram_mb: 1024
+  threads: 4
+
+indexing:
+  embedding:
+    enabled: false
+  hash_algorithms: ["difference", "perceptual", "wavelet", "color_moments"]
+  patches_per_image: 256
+  patch_size: 3
+  hash_bits: 128
+  vector_dim: 128
+  filter_type: "triangle"
+  browse_base_path: /media/storage
+  db: 
+    name: "pixtor.db.json"
+    enabled: false
+
+storage:
+  enabled: true
+  backend: redis
+  redis:
+    url: "redis://redis:6379"
+  mongodb:
+    uri: "mongodb://root:rootpassword@mongodb:27017/pixtor?authSource=admin"
+  mysql:
+    url: "mysql://root:rootpassword@mysql:3306/pixtor"
+  qdrant:
+    url_primary: "http://qdrant:6334"
+    url_secondary: "http://qdrant:6334"
+
+services:
+  mode: combined
+  rest-api:
+    enabled: true
+    port: 3000
+  web-ui:
+    enabled: true
+    port: 3001
+  native-gui:
+    enabled: false
+    
+status:
+  perfFreq: 100
+  progress: 100
+  job:
+    progressFreq: 100
+
+scheduler:
+  enabled: true
+  idle_start: "19:00"
+  idle_end: "18:00"
+  max_cpu_usage: 60.0
+  check_interval_secs: 60

@@ -1,0 +1,23 @@
+#!/bin/sh
+# rune - launcher for the OpenCode (Rune) desktop UI app (system-wide).
+# Searches common locations for the opencode-desktop AppImage and runs it.
+
+app=""
+for candidate in \
+    "${HOME:-}/bin/opencode-desktop-linux-x86_64.AppImage" \
+    "/opt/opencode/opencode-desktop-linux-x86_64.AppImage" \
+    "/usr/local/bin/opencode-desktop-linux-x86_64.AppImage" \
+    "/usr/bin/opencode-desktop-linux-x86_64.AppImage"
+do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+        app="$candidate"
+        break
+    fi
+done
+
+if [ -z "$app" ]; then
+    echo "rune: opencode-desktop AppImage not found (looked in ~/bin, /opt/opencode, /usr/local/bin, /usr/bin)" >&2
+    exit 1
+fi
+
+exec "$app" "$@"
