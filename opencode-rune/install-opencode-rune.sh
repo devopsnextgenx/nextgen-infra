@@ -32,7 +32,7 @@ set -eu
 SCRIPT_VERSION="2.0.0"
 SCRIPT_NAME="install-opencode-rune.sh"
 
-REPO="anomalyco/opencode-rune"
+REPO="anomalyco/opencode"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 
 INSTALL_DIR="/opt/opencode"
