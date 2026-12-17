@@ -1,82 +1,4 @@
 services:
-  devopsnextgenx-profile:
-    image: docker.io/amitkshirsagar13/devopsnextgenx-profile:latest
-    container_name: devopsnextgenx-profile
-    ports:
-      - "8080:80"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=storage-services"
-      # 80 -> http
-      - "traefik.http.routers.devopsnextgenx.rule=Host(`<hostname>.local`)"
-      - "traefik.http.routers.devopsnextgenx.entrypoints=web"
-      - "traefik.http.routers.devopsnextgenx.priority=10"
-      - "traefik.http.routers.devopsnextgenx.service=devopsnextgenx"
-      # 443 -> https (same backend, no redirect)
-      - "traefik.http.routers.devopsnextgenx-secure.rule=Host(`<hostname>.local`)"
-      - "traefik.http.routers.devopsnextgenx-secure.entrypoints=websecure"
-      - "traefik.http.routers.devopsnextgenx-secure.tls=true"
-      - "traefik.http.routers.devopsnextgenx-secure.priority=10"
-      - "traefik.http.routers.devopsnextgenx-secure.service=devopsnextgenx"
-      - "traefik.http.services.devopsnextgenx.loadbalancer.server.port=80"
-    networks:
-      - storage-services
-    restart: always
-    
-  cmd-mcp-framework:
-    image: docker.io/amitkshirsagar13/cmd-mcp-server:latest
-    container_name: cmd-mcp-framework
-    ports:
-      - "5432:5432"
-      - "5433:5433"
-      - "6543:6543"
-    environment:
-      FASTMCP_MCP_DEBUG: 1
-      FASTMCP_REQUIRE_SESSION_ID: 1
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=storage-services"
-      # mcp -> 5432 (http)
-      - "traefik.http.routers.mcp-5432.rule=Host(`mcp-5432-<hostname>.local`)"
-      - "traefik.http.routers.mcp-5432.entrypoints=web"
-      - "traefik.http.routers.mcp-5432.priority=10"
-      - "traefik.http.routers.mcp-5432.service=mcp-5432"
-      # mcp -> 5432 (https)
-      - "traefik.http.routers.mcp-5432-secure.rule=Host(`mcp-5432-<hostname>.local`)"
-      - "traefik.http.routers.mcp-5432-secure.entrypoints=websecure"
-      - "traefik.http.routers.mcp-5432-secure.tls=true"
-      - "traefik.http.routers.mcp-5432-secure.priority=10"
-      - "traefik.http.routers.mcp-5432-secure.service=mcp-5432"
-      - "traefik.http.services.mcp-5432.loadbalancer.server.port=5432"
-      # rest -> 5433 (http)
-      - "traefik.http.routers.mcp-5433.rule=Host(`mcp-5433-<hostname>.local`)"
-      - "traefik.http.routers.mcp-5433.entrypoints=web"
-      - "traefik.http.routers.mcp-5433.priority=20"
-      - "traefik.http.routers.mcp-5433.service=mcp-5433"
-      # rest -> 5433 (https)
-      - "traefik.http.routers.mcp-5433-secure.rule=Host(`mcp-5433-<hostname>.local`)"
-      - "traefik.http.routers.mcp-5433-secure.entrypoints=websecure"
-      - "traefik.http.routers.mcp-5433-secure.tls=true"
-      - "traefik.http.routers.mcp-5433-secure.priority=20"
-      - "traefik.http.routers.mcp-5433-secure.service=mcp-5433"
-      - "traefik.http.services.mcp-5433.loadbalancer.server.port=5433"
-      # app -> 6543 (http)
-      - "traefik.http.routers.mcp-6543.rule=Host(`mcp-6543-<hostname>.local`)"
-      - "traefik.http.routers.mcp-6543.entrypoints=web"
-      - "traefik.http.routers.mcp-6543.priority=30"
-      - "traefik.http.routers.mcp-6543.service=mcp-6543"
-      # app -> 6543 (https)
-      - "traefik.http.routers.mcp-6543-secure.rule=Host(`mcp-6543-<hostname>.local`)"
-      - "traefik.http.routers.mcp-6543-secure.entrypoints=websecure"
-      - "traefik.http.routers.mcp-6543-secure.tls=true"
-      - "traefik.http.routers.mcp-6543-secure.priority=30"
-      - "traefik.http.routers.mcp-6543-secure.service=mcp-6543"
-      - "traefik.http.services.mcp-6543.loadbalancer.server.port=6543"
-    networks:
-      - storage-services
-    restart: always
-
-  # Pixtor service working
   pixtor-app:
     image: amitkshirsagar13/pixtor:latest
     container_name: pixtor-app
@@ -86,7 +8,7 @@ services:
     volumes:
       - /home/shared/apps/pixtor/ui:/home/kira/.pixtor/ui
       - /home/shared/services/apps/pixtor/pixtor.yml:/home/kira/conf/pixtor.yml:ro
-      - /media/data/storage/xos/x-linux/pics:/media/storage
+      - /media/zbox/storage/storage/xos/x-linux/pics:/media/storage
       - /var/log/pixtor:/var/log/pixtor
     environment:
       - REDIS_URL=redis://redis:6379
@@ -96,24 +18,24 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=storage-services"
       # UI -> 3001 (http)
-      - "traefik.http.routers.pixtor-ui.rule=Host(`pixtor-<hostname>.local`)"
+      - "traefik.http.routers.pixtor-ui.rule=Host(`pixtor-victus.local`)"
       - "traefik.http.routers.pixtor-ui.entrypoints=web"
       - "traefik.http.routers.pixtor-ui.priority=10"
       - "traefik.http.routers.pixtor-ui.service=pixtor-ui"
       # UI -> 3001 (https)
-      - "traefik.http.routers.pixtor-ui-secure.rule=Host(`pixtor-<hostname>.local`)"
+      - "traefik.http.routers.pixtor-ui-secure.rule=Host(`pixtor-victus.local`)"
       - "traefik.http.routers.pixtor-ui-secure.entrypoints=websecure"
       - "traefik.http.routers.pixtor-ui-secure.tls=true"
       - "traefik.http.routers.pixtor-ui-secure.priority=10"
       - "traefik.http.routers.pixtor-ui-secure.service=pixtor-ui"
       - "traefik.http.services.pixtor-ui.loadbalancer.server.port=3001"
       # API -> 3000 (http)
-      - "traefik.http.routers.pixtor-api.rule=Host(`pixtor-<hostname>.local`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.pixtor-api.rule=Host(`pixtor-victus.local`) && PathPrefix(`/api`)"
       - "traefik.http.routers.pixtor-api.entrypoints=web"
       - "traefik.http.routers.pixtor-api.priority=20"
       - "traefik.http.routers.pixtor-api.service=pixtor-api"
       # API -> 3000 (https)
-      - "traefik.http.routers.pixtor-api-secure.rule=Host(`pixtor-<hostname>.local`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.pixtor-api-secure.rule=Host(`pixtor-victus.local`) && PathPrefix(`/api`)"
       - "traefik.http.routers.pixtor-api-secure.entrypoints=websecure"
       - "traefik.http.routers.pixtor-api-secure.tls=true"
       - "traefik.http.routers.pixtor-api-secure.priority=20"
@@ -131,7 +53,7 @@ services:
     container_name: vnovel_writer
     extra_hosts:
       - "host.docker.internal:host-gateway"
-      - "<hostname>.local:192.168.12.111"
+      - "victus.local:192.168.12.111"
       - "minis.local:192.168.12.199"
     ports:
       - "5173:5173"
@@ -151,11 +73,11 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=storage-services"
       # http
-      - "traefik.http.routers.vnovel.rule=Host(`vnovel-<hostname>.local`)"
+      - "traefik.http.routers.vnovel.rule=Host(`vnovel-victus.local`)"
       - "traefik.http.routers.vnovel.entrypoints=web"
       - "traefik.http.routers.vnovel.service=vnovel"
       # https
-      - "traefik.http.routers.vnovel-secure.rule=Host(`vnovel-<hostname>.local`)"
+      - "traefik.http.routers.vnovel-secure.rule=Host(`vnovel-victus.local`)"
       - "traefik.http.routers.vnovel-secure.entrypoints=websecure"
       - "traefik.http.routers.vnovel-secure.tls=true"
       - "traefik.http.routers.vnovel-secure.service=vnovel"
@@ -163,118 +85,6 @@ services:
     networks:
       - storage-services
     restart: unless-stopped
-
-  # storysite-service working
-  storysite-service:
-    image: amitkshirsagar13/storysite-service:latest
-    container_name: storysite-service
-    ports:
-      - "5000:5000"
-    volumes:
-      - /home/shared/apps/story-site/data:/app/data
-      - /home/shared/apps/story-site/config:/app/config
-      - /media/data/storage/xos/x-linux/pics/acts:/app/actress
-      - /var/log/storysite-service:/app/logs
-    environment:
-      - PORT=5000
-      - DATA_DIR=/app/data
-      - CONFIG_PATH=/app/config/config.yml
-      - EMBEDDING_BACKEND=ollama
-      - OLLAMA_EMBED_ENDPOINT=http://192.168.12.222:11434
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=storage-services"
-      # http
-      - "traefik.http.routers.storysite.rule=Host(`storysite-<hostname>.local`)"
-      - "traefik.http.routers.storysite.entrypoints=web"
-      - "traefik.http.routers.storysite.service=storysite"
-      # https
-      - "traefik.http.routers.storysite-secure.rule=Host(`storysite-<hostname>.local`)"
-      - "traefik.http.routers.storysite-secure.entrypoints=websecure"
-      - "traefik.http.routers.storysite-secure.tls=true"
-      - "traefik.http.routers.storysite-secure.service=storysite"
-      - "traefik.http.services.storysite.loadbalancer.server.port=5000"
-    networks:
-      - storage-services
-    restart: always
-
-  media-indexer:
-    image: amitkshirsagar13/media-indexer:latest
-    container_name: media_indexer
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-      - "<hostname>.local:192.168.12.111"
-      - "minis.local:192.168.12.199"
-    ports:
-      - "2345:2345"
-    volumes:
-      # Mount configuration
-      - /home/shared/services/apps/media-indexer/media-indexer.yml:/app/config.yml
-      # Mount external yt-dlp binary and folder
-      - /usr/local/bin/yt-dlp:/usr/local/bin/yt-dlp:ro
-      - /home/shared/storage/docker-data/media-indexer/vectordb:/app/data
-      - /media/data/Crucial-X6/ShareMe/media/songs/target:/app/ytdlp
-      - /media/data/Crucial-X6/ShareMe/media/songs/target/cookies-zbox.txt:/app/cookies/yt_cookies.txt:ro
-      # Mount external media directories under /media/<mount_name>
-      - /media/data/Crucial-X6/ShareMe/media/songs/target:/media/storage/songs
-      - /media/data/Crucial-X6/ShareMe/media/serials/TV Shows:/media/storage/shows
-    environment:
-      - PYTHONUNBUFFERED=1
-      - STRATA_API_KEY=sk-strata-S92uxptyX8S3V6Kd9BAAi6b8ZA5NCL8N
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=storage-services"
-      # http
-      - "traefik.http.routers.media-indexer.rule=Host(`media-indexer-<hostname>.local`)"
-      - "traefik.http.routers.media-indexer.entrypoints=web"
-      - "traefik.http.routers.media-indexer.service=media-indexer"
-      # https
-      - "traefik.http.routers.media-indexer-secure.rule=Host(`media-indexer-<hostname>.local`)"
-      - "traefik.http.routers.media-indexer-secure.entrypoints=websecure"
-      - "traefik.http.routers.media-indexer-secure.tls=true"
-      - "traefik.http.routers.media-indexer-secure.service=media-indexer"
-      - "traefik.http.services.media-indexer.loadbalancer.server.port=2345"
-    networks:
-      - storage-services
-    restart: unless-stopped
-
-  caption-extractor:
-    container_name: caption-extractor
-    image: amitkshirsagar13/caption-extractor:latest
-    # Tell Podman to bind the CDI GPU layer into the container namespace
-    devices:
-      - "nvidia.com/gpu=all"
-    security_opt:
-      - "label=disable"
-    environment:
-      - PIXTOR_JOBS_DIR=/app/data/.jobs
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-    ports:
-      - "127.0.0.1:8000:8000"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=storage-services"
-      # http
-      - "traefik.http.routers.caption-extractor.rule=Host(`caption-extractor-<hostname>.local`)"
-      - "traefik.http.routers.caption-extractor.entrypoints=web"
-      - "traefik.http.routers.caption-extractor.service=caption-extractor"
-      # https
-      - "traefik.http.routers.caption-extractor-secure.rule=Host(`caption-extractor-<hostname>.local`)"
-      - "traefik.http.routers.caption-extractor-secure.entrypoints=websecure"
-      - "traefik.http.routers.caption-extractor-secure.tls=true"
-      - "traefik.http.routers.caption-extractor-secure.service=caption-extractor"
-      - "traefik.http.services.caption-extractor.loadbalancer.server.port=8000"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - /media/data/xos:/media/data
-      - /home/shared/services/caption-extractor/jobs:/app/data/.jobs
-      - /home/shared/services/caption-extractor/config.yml:/app/config.yml:ro
-      - /var/log/caption-extractor:/app/logs
-    networks:
-      - storage-services
-    restart: always
 
 networks:
   storage-services:
