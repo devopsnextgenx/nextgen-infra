@@ -1,5 +1,5 @@
 ---
-name: linux-script-writer
+name: shell-scripting
 description: Review and write consistent Linux shell scripts
 license: MIT
 ---
